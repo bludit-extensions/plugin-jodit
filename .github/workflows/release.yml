@@ -27,15 +27,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check the version in metadata.json matches the tag
+      - name: Read the version and check it against the tag
+        id: version
         run: |
-          TAG="${GITHUB_REF_NAME#v}"
           VERSION=$(python3 -c "import json;print(json.load(open('metadata.json'))['version'])")
-          if [ "${TAG}" != "${VERSION}" ]; then
-            echo "The tag is ${TAG} but metadata.json says ${VERSION}."
-            echo "They must match, the plugins directory checks this too."
-            exit 1
+
+          # On a tag the two have to agree, on a manual run metadata.json is
+          # the source of truth and the tag is created from it
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            TAG="${GITHUB_REF_NAME#v}"
+            if [ "${TAG}" != "${VERSION}" ]; then
+              echo "The tag is ${TAG} but metadata.json says ${VERSION}."
+              echo "They must match, the plugins directory checks this too."
+              exit 1
+            fi
           fi
+
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "Version ${VERSION}"
 
       - name: Build the zip
@@ -68,4 +76,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: ${{ env.PLUGIN_ID }}.zip
+          tag_name: v${{ steps.version.outputs.version }}
           generate_release_notes: true

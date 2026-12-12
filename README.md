@@ -14,11 +14,14 @@ in `bl-plugins/jodit/`.
 
 ## Releasing
 
+The version follows the bundled Jodit, `4.13.10`. A change to the plugin alone
+without a new Jodit adds a suffix: `4.13.10-1`, `4.13.10-2`.
+
 Push a tag and the release workflow builds `jodit.zip` and attaches it:
 
 ```bash
-git tag v4.13.10
-git push origin v4.13.10
+git tag v4.13.10-1
+git push origin v4.13.10-1
 ```
 
 The version in `metadata.json` has to match the tag, the workflow checks it.
